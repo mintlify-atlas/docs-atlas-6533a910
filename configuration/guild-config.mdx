@@ -1,0 +1,781 @@
+---
+title: "SudoBot Per-Guild Configuration Reference (config.json)"
+description: "Reference for SudoBot's per-guild config.json. Covers commands, permissions, infractions, anti-spam, logging, welcomer, raid protection, and more."
+---
+
+SudoBot stores per-guild settings in a JSON file at `$SUDO_PREFIX/config/config.json`. Each top-level key in that file is a Discord guild ID, and the value is the configuration object for that guild. You can edit the file directly while the bot is offline, or use the bot's configuration commands to update it at runtime.
+
+<Note>
+  All time values in the guild configuration are in **milliseconds** unless otherwise stated. For example, a two-hour mute duration is `7200000`.
+</Note>
+
+## File structure
+
+```json config.json
+{
+  "GUILD_ID": {
+    "prefix": "-",
+    "debug_mode": false,
+    "commands": { ... },
+    "permissions": { ... },
+    "infractions": { ... },
+    "antispam": { ... },
+    "logging": { ... }
+  }
+}
+```
+
+Replace `GUILD_ID` with the Discord snowflake ID of your server. You can add multiple guilds by adding additional top-level keys.
+
+## Top-level fields
+
+<ParamField path="prefix" type="string" default="-">
+  The command prefix used for legacy text commands. Set this to any string, such as `!` or `?`.
+</ParamField>
+
+<ParamField path="debug_mode" type="boolean" default="false">
+  Enables extra debug logging for this guild. Useful when diagnosing configuration problems. Turn this off in production.
+</ParamField>
+
+## Commands
+
+The `commands` object controls how the bot handles command invocations in this guild.
+
+```json config.json
+{
+  "GUILD_ID": {
+    "commands": {
+      "mention_prefix": true,
+      "moderation_command_behavior": "default",
+      "rerun_on_edit": false,
+      "channels": {
+        "list": [],
+        "mode": "exclude"
+      },
+      "disabled_commands": [],
+      "respond_on_precondition_fail": true,
+      "ratelimiting": {
+        "enabled": true,
+        "timeframe": 7000,
+        "max_attempts": 5,
+        "block_duration": 1000
+      },
+      "troll_command_immune_users": []
+    }
+  }
+}
+```
+
+<ParamField path="commands.mention_prefix" type="boolean" default="true">
+  When `true`, users can invoke commands by mentioning the bot instead of using the text prefix (e.g., `@SudoBot ban`).
+</ParamField>
+
+<ParamField path="commands.moderation_command_behavior" type="string" default="default">
+  Controls what happens to the command message after a moderation command runs. Set to `"delete"` to automatically delete the invoking message, or `"default"` to leave it.
+</ParamField>
+
+<ParamField path="commands.rerun_on_edit" type="boolean" default="false">
+  When `true`, the bot re-executes a command if the user edits their original command message.
+</ParamField>
+
+<ParamField path="commands.channels.list" type="array of snowflakes" default="[]">
+  List of channel IDs that the `channels.mode` rule applies to.
+</ParamField>
+
+<ParamField path="commands.channels.mode" type="string" default="exclude">
+  Set to `"exclude"` to block commands in the listed channels, or `"include"` to allow commands only in the listed channels.
+</ParamField>
+
+<ParamField path="commands.disabled_commands" type="array of strings" default="[]">
+  Names of commands that are disabled in this guild. Users who try to run these commands receive no response.
+</ParamField>
+
+<ParamField path="commands.respond_on_precondition_fail" type="boolean" default="true">
+  When `true`, the bot sends an error message when a command's preconditions are not met (e.g., missing permissions). Set to `false` to silently ignore such invocations.
+</ParamField>
+
+<ParamField path="commands.ratelimiting.enabled" type="boolean" default="true">
+  Enables per-user command rate limiting for this guild.
+</ParamField>
+
+<ParamField path="commands.ratelimiting.timeframe" type="integer" default="7000">
+  The sliding window duration in milliseconds within which `max_attempts` commands are allowed.
+</ParamField>
+
+<ParamField path="commands.ratelimiting.max_attempts" type="integer" default="5">
+  Maximum number of commands a user can run within `timeframe` milliseconds before being rate-limited.
+</ParamField>
+
+<ParamField path="commands.ratelimiting.block_duration" type="integer" default="1000">
+  How long in milliseconds the user is blocked after exceeding the rate limit.
+</ParamField>
+
+<ParamField path="commands.ratelimiting.overrides" type="object">
+  Per-command rate limit overrides. Keys are command names; values have the same shape as the top-level `ratelimiting` object. Use this to apply stricter limits to sensitive commands.
+</ParamField>
+
+<ParamField path="commands.troll_command_immune_users" type="array of snowflakes" default="[]">
+  User IDs who are immune to troll commands (commands that perform harmless pranks on members).
+</ParamField>
+
+## Permissions
+
+```json config.json
+{
+  "GUILD_ID": {
+    "permissions": {
+      "mode": "discord",
+      "check_discord_permissions": "always",
+      "invincible": {
+        "roles": [],
+        "users": []
+      }
+    }
+  }
+}
+```
+
+<ParamField path="permissions.mode" type="string" default="discord">
+  Selects the permission system. Accepted values:
+
+  - `"discord"` — uses Discord's built-in role permissions
+  - `"levels"` — uses SudoBot's numeric permission level system
+  - `"layered"` — combines both systems
+</ParamField>
+
+<ParamField path="permissions.check_discord_permissions" type="string" default="always">
+  Controls when Discord's native permission checks are applied. Accepted values: `"always"`, `"during_automod"`, `"during_manual_actions"`, `"never"`.
+</ParamField>
+
+<ParamField path="permissions.command_permission_mode" type="string">
+  Overrides the system-level `command_permission_mode` for this guild. Accepted values: `"ignore"`, `"overwrite"`, `"check"`.
+</ParamField>
+
+<ParamField path="permissions.invincible.roles" type="array of snowflakes" default="[]">
+  Role IDs whose members cannot be targeted by moderation actions, even by other moderators.
+</ParamField>
+
+<ParamField path="permissions.invincible.users" type="array of snowflakes" default="[]">
+  User IDs that cannot be targeted by moderation actions.
+</ParamField>
+
+<Warning>
+  Invincible roles and users bypass moderation commands entirely. Be careful about which roles you mark as invincible, as moderators will not be able to act on those members.
+</Warning>
+
+## Infractions
+
+```json config.json
+{
+  "GUILD_ID": {
+    "infractions": {
+      "send_ids_to_user": false,
+      "dm_fallback": "none",
+      "reason_templates": {},
+      "reason_template_placeholder_wrapper": "{{%name%}}",
+      "points": {
+        "warning": 1,
+        "mute": 3,
+        "timeout": 3,
+        "kick": 5,
+        "ban": 10,
+        "tempban": 8,
+        "softban": 7
+      }
+    }
+  }
+}
+```
+
+<ParamField path="infractions.send_ids_to_user" type="boolean" default="false">
+  When `true`, the DM sent to an infracted user includes the infraction ID so they can reference it when appealing.
+</ParamField>
+
+<ParamField path="infractions.dm_fallback" type="string" default="none">
+  What to do when the bot cannot DM the user. Accepted values:
+
+  - `"none"` — do nothing
+  - `"create_channel"` — create a temporary channel and post the infraction message there
+  - `"create_thread"` — create a temporary thread instead
+</ParamField>
+
+<ParamField path="infractions.dm_fallback_parent_channel" type="snowflake">
+  The channel ID in which the fallback channel or thread is created. Required when `dm_fallback` is not `"none"`.
+</ParamField>
+
+<ParamField path="infractions.dm_fallback_channel_expires_in" type="integer" default="604800000">
+  How long the fallback channel or thread remains open before the bot deletes it. Default is one week (604800000 ms).
+</ParamField>
+
+<ParamField path="infractions.reason_templates" type="object" default="{}">
+  Named reason templates. Keys must match `[A-Za-z0-9_-]+`. Values are the full reason text. Reference them in commands using the placeholder wrapper.
+</ParamField>
+
+<ParamField path="infractions.reason_template_placeholder_wrapper" type="string" default="\{\{%name%\}\}">
+  The syntax used to insert a reason template into a command. The default `{{%name%}}` means you would type `{{%warn_toxicity%}}` in a command to expand the `warn_toxicity` template.
+</ParamField>
+
+<ParamField path="infractions.points" type="object">
+  Infraction point values assigned to each action type. These accumulate on a member's record and can trigger automatic escalations. All default to sensible values; set any to `0` to make that action point-neutral.
+</ParamField>
+
+## Anti-spam
+
+```json config.json
+{
+  "GUILD_ID": {
+    "antispam": {
+      "enabled": false,
+      "limit": 5,
+      "timeframe": 3000,
+      "channels": {
+        "list": [],
+        "mode": "exclude"
+      },
+      "actions": [
+        { "type": "delete_message" },
+        { "type": "warn", "reason": "Spam detected" }
+      ]
+    }
+  }
+}
+```
+
+<ParamField path="antispam.enabled" type="boolean" default="false">
+  Enables the anti-spam system for this guild.
+</ParamField>
+
+<ParamField path="antispam.limit" type="integer" required>
+  Maximum number of messages a user can send within `timeframe` milliseconds before being flagged as spam.
+</ParamField>
+
+<ParamField path="antispam.timeframe" type="integer" required>
+  The time window in milliseconds for counting messages toward the spam limit.
+</ParamField>
+
+<ParamField path="antispam.channels.list" type="array of snowflakes" default="[]">
+  Channel IDs that `channels.mode` applies to.
+</ParamField>
+
+<ParamField path="antispam.channels.mode" type="string" default="exclude">
+  `"exclude"` to disable anti-spam in listed channels, or `"include"` to enable it only in those channels.
+</ParamField>
+
+<ParamField path="antispam.actions" type="array of moderation actions">
+  The moderation actions to apply when spam is detected. Each action object must have a `type` field. Supported types: `ban`, `kick`, `mute`, `role`, `warn`, `verbal_warn`, `clear`, `delete_message`, `none`.
+</ParamField>
+
+## Logging
+
+```json config.json
+{
+  "GUILD_ID": {
+    "logging": {
+      "enabled": false,
+      "bulk_delete_send_json": true,
+      "global_ignored_channels": [],
+      "default_enabled": true,
+      "primary_channel": "LOG_CHANNEL_ID",
+      "hooks": {},
+      "overrides": [],
+      "exclusions": [],
+      "unsubscribed_events": []
+    }
+  }
+}
+```
+
+<ParamField path="logging.enabled" type="boolean" default="false">
+  Enables the logging system for this guild.
+</ParamField>
+
+<ParamField path="logging.primary_channel" type="snowflake">
+  The channel ID where the bot sends all log events that don't have a specific channel override.
+</ParamField>
+
+<ParamField path="logging.bulk_delete_send_json" type="boolean" default="true">
+  When `true`, bulk message deletions are logged as a JSON attachment containing all deleted messages.
+</ParamField>
+
+<ParamField path="logging.default_enabled" type="boolean" default="true">
+  When `true`, all log event types are enabled by default even if no override is configured for them.
+</ParamField>
+
+<ParamField path="logging.global_ignored_channels" type="array of snowflakes" default="[]">
+  Events from these channel IDs are never logged, regardless of overrides.
+</ParamField>
+
+<ParamField path="logging.hooks" type="object" default="{}">
+  Maps message IDs to channel IDs for special webhook-based logging. Keys and values are both snowflakes.
+</ParamField>
+
+<ParamField path="logging.overrides" type="array">
+  Per-event-type channel routing rules. Each entry specifies an array of events and either enables them with a target channel or disables them.
+
+  ```json config.json
+  {
+    "overrides": [
+      {
+        "enabled": true,
+        "events": ["message_delete", "message_update"],
+        "channel": "CHANNEL_ID"
+      },
+      {
+        "enabled": false,
+        "events": ["member_ban_add"]
+      }
+    ]
+  }
+  ```
+</ParamField>
+
+<ParamField path="logging.exclusions" type="array">
+  Rules that exclude specific users, channels, or category channels from logging. Each exclusion specifies a `type` (`"user"`, `"channel"`, or `"category_channel"`), a list of `snowflakes`, a `mode` (`"exclude"` or `"include"`), and an optional list of `events` to apply the exclusion to.
+</ParamField>
+
+<ParamField path="logging.unsubscribed_events" type="array of strings" default="[]">
+  Event types that the bot never logs, even if `default_enabled` is `true`. Use this to opt out of specific noisy events without configuring full overrides.
+</ParamField>
+
+## AI auto-moderation
+
+```json config.json
+{
+  "GUILD_ID": {
+    "ai_automod": {
+      "enabled": false,
+      "max_total_score": 10,
+      "max_single_score": 7,
+      "actions": [
+        { "type": "delete_message" }
+      ]
+    }
+  }
+}
+```
+
+<ParamField path="ai_automod.enabled" type="boolean" default="false">
+  Enables AI-powered auto-moderation using Google's Perspective API. Requires `PERSPECTIVE_API_TOKEN` to be set in your environment.
+</ParamField>
+
+<ParamField path="ai_automod.max_total_score" type="integer" default="10">
+  The maximum allowed combined score across all toxicity categories before an action is triggered. Scores are on a 0–10 scale.
+</ParamField>
+
+<ParamField path="ai_automod.max_single_score" type="integer" default="7">
+  The maximum score any single toxicity category (e.g., `toxicity`, `insult`, `threat`) may reach before an action is triggered.
+</ParamField>
+
+<ParamField path="ai_automod.max_individual_scores" type="object">
+  Per-category score thresholds. Categories include: `toxicity`, `threat`, `severe_toxicity`, `identity_attack`, `insult`, `profanity`, `sexually_explicit`, `flirtation`, `spam`, `obscene`, `incoherent`, `unsubstantial`. All default to `7`.
+</ParamField>
+
+<ParamField path="ai_automod.actions" type="array of moderation actions" default="[]">
+  Actions to apply when a message exceeds the score thresholds.
+</ParamField>
+
+<ParamField path="ai_automod.exception_regex_patterns" type="array" default="[]">
+  Regular expressions that exempt matching messages from AI moderation. Each entry is either a pattern string or a `[pattern, flags]` tuple.
+</ParamField>
+
+<ParamField path="ai_automod.evaluate_after_attempts" type="integer" default="-1">
+  How many messages from a user to skip before starting AI evaluation. Set to `-1` to evaluate every message.
+</ParamField>
+
+<ParamField path="ai_automod.automatic_actions" type="object">
+  Configures automatic escalation tiers based on accumulated scores. `stops` maps score thresholds to action arrays.
+</ParamField>
+
+## Raid protection
+
+```json config.json
+{
+  "GUILD_ID": {
+    "raid_protection": {
+      "enabled": false,
+      "threshold": 10,
+      "timeframe": 60000,
+      "action": "auto",
+      "member_actions": [],
+      "send_log": true,
+      "channels": [],
+      "channel_mode": "exclude"
+    }
+  }
+}
+```
+
+<ParamField path="raid_protection.enabled" type="boolean" default="false">
+  Enables raid detection for this guild.
+</ParamField>
+
+<ParamField path="raid_protection.threshold" type="integer" default="10">
+  Number of members joining within `timeframe` milliseconds that triggers the raid response.
+</ParamField>
+
+<ParamField path="raid_protection.timeframe" type="integer" default="60000">
+  The time window in milliseconds used to count join events.
+</ParamField>
+
+<ParamField path="raid_protection.action" type="string" default="auto">
+  What the bot does when a raid is detected. Accepted values:
+
+  - `"auto"` — lets the bot choose the most appropriate response
+  - `"lock"` — locks all channels
+  - `"antijoin"` — enables anti-join mode, kicking or banning new arrivals
+  - `"lock_and_antijoin"` — does both
+  - `"none"` — logs the raid but takes no action
+</ParamField>
+
+<ParamField path="raid_protection.member_actions" type="array of moderation actions" default="[]">
+  Actions applied to each member who joins during an active raid.
+</ParamField>
+
+<ParamField path="raid_protection.send_log" type="boolean" default="true">
+  When `true`, the bot sends a log message when a raid is detected.
+</ParamField>
+
+## Member verification
+
+```json config.json
+{
+  "GUILD_ID": {
+    "member_verification": {
+      "enabled": false,
+      "vpn_proxy_check_enabled": true,
+      "conditions": {
+        "age_less_than": 604800,
+        "no_avatar": false,
+        "always": false
+      },
+      "unverified_roles": [],
+      "verified_roles": [],
+      "method": "dm_interaction",
+      "max_duration": 3600
+    }
+  }
+}
+```
+
+<ParamField path="member_verification.enabled" type="boolean" default="false">
+  Enables the member verification gate for this guild.
+</ParamField>
+
+<ParamField path="member_verification.vpn_proxy_check_enabled" type="boolean" default="true">
+  When `true`, the bot uses ProxyCheck.io to detect VPN and proxy connections during verification. Requires `PROXYCHECKIO_API_KEY`.
+</ParamField>
+
+<ParamField path="member_verification.conditions.age_less_than" type="integer">
+  Require verification for accounts younger than this many seconds.
+</ParamField>
+
+<ParamField path="member_verification.conditions.no_avatar" type="boolean">
+  Require verification for accounts with no avatar.
+</ParamField>
+
+<ParamField path="member_verification.conditions.always" type="boolean" default="false">
+  When `true`, every new member must verify regardless of their account age or avatar status.
+</ParamField>
+
+<ParamField path="member_verification.unverified_roles" type="array of snowflakes" default="[]">
+  Roles assigned to members who have not yet verified. Remove these roles from verified members automatically.
+</ParamField>
+
+<ParamField path="member_verification.verified_roles" type="array of snowflakes" default="[]">
+  Roles granted to members once they complete verification.
+</ParamField>
+
+<ParamField path="member_verification.method" type="string" default="dm_interaction">
+  How the verification challenge is delivered. Accepted values:
+
+  - `"dm_interaction"` — sends the challenge via DM
+  - `"channel_interaction"` — posts the challenge in a channel
+  - `"channel_static_interaction"` — posts a persistent challenge message in a channel
+</ParamField>
+
+<ParamField path="member_verification.max_duration" type="integer">
+  Maximum time in seconds a member has to complete verification before expired actions are applied.
+</ParamField>
+
+## Welcomer
+
+```json config.json
+{
+  "GUILD_ID": {
+    "welcomer": {
+      "enabled": false,
+      "channel": "CHANNEL_ID",
+      "custom_message": "Welcome, {{user}}!",
+      "mention": true,
+      "randomize": false,
+      "force_embeds": true,
+      "delete_after": 30000,
+      "say_hi_button": {
+        "enabled": true,
+        "label": "Say Hi",
+        "emoji": "👋",
+        "reply": ":acc: said hi to you!",
+        "expire_after": 300000
+      }
+    }
+  }
+}
+```
+
+<ParamField path="welcomer.enabled" type="boolean" default="false">
+  Enables welcome messages for this guild.
+</ParamField>
+
+<ParamField path="welcomer.channel" type="snowflake" required>
+  The channel ID where welcome messages are posted.
+</ParamField>
+
+<ParamField path="welcomer.custom_message" type="string">
+  The welcome message text. Leave unset to use the default message.
+</ParamField>
+
+<ParamField path="welcomer.mention" type="boolean" default="false">
+  When `true`, the welcome message mentions the new member.
+</ParamField>
+
+<ParamField path="welcomer.randomize" type="boolean" default="false">
+  When `true`, the bot randomly picks from a set of built-in welcome messages instead of using `custom_message`.
+</ParamField>
+
+<ParamField path="welcomer.force_embeds" type="boolean" default="true">
+  Forces welcome messages to use embed formatting.
+</ParamField>
+
+<ParamField path="welcomer.forced_embed_color" type="integer">
+  The embed color as a decimal integer (e.g., `5793266` for `#587BF2`). Only applies when `force_embeds` is `true`.
+</ParamField>
+
+<ParamField path="welcomer.delete_after" type="integer">
+  Automatically deletes the welcome message after this many milliseconds.
+</ParamField>
+
+<ParamField path="welcomer.say_hi_button.enabled" type="boolean" default="false">
+  Adds a "Say Hi" button to the welcome message that other members can click to greet the new arrival.
+</ParamField>
+
+<ParamField path="welcomer.say_hi_button.expire_after" type="integer" default="300000">
+  How long the button remains clickable in milliseconds. Minimum 5000, maximum 600000 (10 minutes).
+</ParamField>
+
+## Auto-role
+
+```json config.json
+{
+  "GUILD_ID": {
+    "auto_role": {
+      "enabled": false,
+      "roles": ["ROLE_ID"],
+      "ignore_bots": true
+    }
+  }
+}
+```
+
+<ParamField path="auto_role.enabled" type="boolean" default="false">
+  Automatically assigns roles to new members when they join.
+</ParamField>
+
+<ParamField path="auto_role.roles" type="array of snowflakes" default="[]">
+  Role IDs to assign automatically.
+</ParamField>
+
+<ParamField path="auto_role.ignore_bots" type="boolean" default="true">
+  When `true`, auto-role does not apply to bot accounts.
+</ParamField>
+
+## Reaction roles
+
+```json config.json
+{
+  "GUILD_ID": {
+    "reaction_roles": {
+      "enabled": false,
+      "ignore_bots": true,
+      "ratelimiting": {
+        "enabled": true,
+        "timeframe": 7000,
+        "max_attempts": 5,
+        "block_duration": 10000
+      }
+    }
+  }
+}
+```
+
+<ParamField path="reaction_roles.enabled" type="boolean" default="false">
+  Enables the reaction roles feature for this guild.
+</ParamField>
+
+<ParamField path="reaction_roles.ignore_bots" type="boolean" default="true">
+  When `true`, bot reactions do not trigger role assignment.
+</ParamField>
+
+<ParamField path="reaction_roles.ratelimiting" type="object">
+  Rate limits reaction role assignments to prevent abuse. Has the same fields as command rate limiting: `enabled`, `timeframe`, `max_attempts`, and `block_duration`.
+</ParamField>
+
+## Bump reminder
+
+```json config.json
+{
+  "GUILD_ID": {
+    "bump_reminder": {
+      "enabled": true,
+      "remind_after": 7200000,
+      "reminder_content": "Time to bump! Use /bump",
+      "on_bump_content": "Thanks for bumping! I'll remind you in 2 hours."
+    }
+  }
+}
+```
+
+<ParamField path="bump_reminder.enabled" type="boolean">
+  Enables the bump reminder for this guild. Reminds members to use `/bump` after the cooldown expires.
+</ParamField>
+
+<ParamField path="bump_reminder.disabled_channels" type="array of snowflakes" default="[]">
+  Channels where the bump reminder is never sent.
+</ParamField>
+
+<ParamField path="bump_reminder.remind_after" type="integer" default="7200000">
+  How long to wait after a bump before sending the reminder. Default is two hours.
+</ParamField>
+
+<ParamField path="bump_reminder.reminder_content" type="string">
+  The message sent when it is time to bump again.
+</ParamField>
+
+<ParamField path="bump_reminder.on_bump_content" type="string">
+  The message sent immediately after a successful bump.
+</ParamField>
+
+## Message reporting
+
+```json config.json
+{
+  "GUILD_ID": {
+    "message_reporting": {
+      "enabled": false,
+      "logging_channel": "CHANNEL_ID",
+      "users": [],
+      "roles": [],
+      "permissions": []
+    }
+  }
+}
+```
+
+<ParamField path="message_reporting.enabled" type="boolean" default="false">
+  Enables the message reporting feature, allowing members to flag messages for moderator review.
+</ParamField>
+
+<ParamField path="message_reporting.logging_channel" type="snowflake">
+  The channel where reported messages are sent for review.
+</ParamField>
+
+<ParamField path="message_reporting.users" type="array of snowflakes" default="[]">
+  User IDs who can submit reports.
+</ParamField>
+
+<ParamField path="message_reporting.roles" type="array of snowflakes" default="[]">
+  Role IDs whose members can submit reports.
+</ParamField>
+
+<ParamField path="message_reporting.permissions" type="array of strings" default="[]">
+  Discord permission names (e.g., `"ManageMessages"`) required to submit reports.
+</ParamField>
+
+## Additional features
+
+<AccordionGroup>
+  <Accordion title="Anti-member join">
+    Prevents new members from joining by automatically kicking or banning them. Use this during an active raid as an alternative to full lockdown.
+
+    ```json config.json
+    {
+      "GUILD_ID": {
+        "anti_member_join": {
+          "enabled": false,
+          "behavior": "kick",
+          "custom_reason": "Server is temporarily locked.",
+          "ban_duration": 3600000,
+          "ignore_bots": false
+        }
+      }
+    }
+    ```
+
+    Set `behavior` to `"kick"` or `"ban"`. If `"ban"`, set `ban_duration` to automatically lift the ban after the specified milliseconds.
+  </Accordion>
+
+  <Accordion title="Quick mute">
+    Adds quick-mute buttons to messages so moderators can mute a member with a single click.
+
+    ```json config.json
+    {
+      "GUILD_ID": {
+        "quick_mute": {
+          "enabled": false,
+          "mute_emoji": "🔇",
+          "mute_clear_emoji": "🧹",
+          "default_duration": 7200000,
+          "reason": "Quick mute applied by moderator"
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Channel archives">
+    Moves inactive channels into an archive category automatically.
+
+    ```json config.json
+    {
+      "GUILD_ID": {
+        "channel_archives": {
+          "enabled": false,
+          "archive_category": "CATEGORY_ID",
+          "ignored_channels": []
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Echoing">
+    Controls whether the `echo` command can produce messages with mentions.
+
+    ```json config.json
+    {
+      "GUILD_ID": {
+        "echoing": {
+          "allow_mentions": true
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Muting role">
+    Specifies the role used for muting members when Discord timeouts are unavailable.
+
+    ```json config.json
+    {
+      "GUILD_ID": {
+        "muting": {
+          "role": "MUTE_ROLE_ID"
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  You can add a `$schema` field pointing to the auto-generated JSON schema file to get editor autocompletion. SudoBot generates the schema at `$SUDO_PREFIX/config/schema/config.schema.json` on startup (unless `NO_GENERATE_CONFIG_SCHEMA` is set).
+</Tip>

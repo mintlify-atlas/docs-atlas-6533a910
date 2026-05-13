@@ -1,0 +1,111 @@
+---
+title: "Run SudoBot with Docker Compose"
+description: "Deploy SudoBot and a PostgreSQL database together using Docker Compose. Includes environment setup, volume mounts, and database migration on first run."
+---
+
+Docker Compose is the quickest way to get SudoBot running in a contained environment. The included `docker-compose.yml` starts three services: SudoBot itself, a PostgreSQL database, and Adminer for database administration.
+
+## Services
+
+| Service | Image | Port | Description |
+|---|---|---|---|
+| `sudobot` | Built from local `Dockerfile` | `4000` | The bot process |
+| `postgres` | `postgres:16-alpine` | Internal | PostgreSQL database |
+| `adminer` | `adminer` | `8080` | Web-based DB admin UI |
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/onesoft-sudo/sudobot
+    cd sudobot
+    ```
+  </Step>
+
+  <Step title="Create the Docker environment file">
+    Copy the example env file and fill in your values:
+
+    ```bash
+    cp .env.docker.example .env.docker
+    ```
+
+    Edit `.env.docker` with your Discord credentials and other settings. The key variables are:
+
+    ```bash .env.docker
+    TOKEN=your-discord-bot-token
+    CLIENT_ID=your-discord-client-id
+    CLIENT_SECRET=your-discord-client-secret
+    HOME_GUILD_ID=your-home-guild-id
+    JWT_SECRET=your-random-jwt-secret
+    SUDO_PREFIX=/app/storage
+    ```
+
+    <Note>
+      The `DB_URL` is automatically set by the Docker entrypoint to connect to the `postgres` service. You don't need to set it manually in the Docker environment file.
+    </Note>
+  </Step>
+
+  <Step title="Create required directories and files">
+    The Compose file mounts several local directories into the container. Create them:
+
+    ```bash
+    mkdir -p config logs storage tmp
+    touch .migration_status
+    cp -r config/ ./config
+    ```
+  </Step>
+
+  <Step title="Build and start the stack">
+    ```bash
+    docker compose up -d
+    ```
+
+    On first run, SudoBot automatically detects that migrations haven't run (via `.migration_status`) and runs them before starting the bot.
+  </Step>
+</Steps>
+
+## Volume mounts
+
+The `sudobot` service mounts the following local paths:
+
+| Local path | Container path | Purpose |
+|---|---|---|
+| `./config` | `/app/config` | Guild and system config files |
+| `./logs` | `/app/logs` | Log files |
+| `./storage` | `/app/storage` | Persistent bot data |
+| `./tmp` | `/app/tmp` | Temporary files |
+| `./.migration_status` | `/app/.migration_status` | Migration state tracking |
+| `./.env.docker` | `/app/.env` | Environment variables |
+
+## Managing the stack
+
+```bash
+# View logs
+docker compose logs -f sudobot
+
+# Stop all services
+docker compose down
+
+# Rebuild after code changes
+docker compose build sudobot
+docker compose up -d sudobot
+
+# Access Adminer (database UI)
+# Open http://localhost:8080 in your browser
+# Server: postgres, Username: postgres, Password: root, Database: sudobot
+```
+
+## Database migrations
+
+Database migrations run automatically on first startup when `.migration_status` is empty. To re-run migrations manually:
+
+```bash
+# Clear migration status and restart
+echo "" > .migration_status
+docker compose restart sudobot
+```
+
+<Warning>
+  Re-running migrations on an existing database applies only new migrations. It is safe to do on upgrades, but always back up your database before updating SudoBot.
+</Warning>

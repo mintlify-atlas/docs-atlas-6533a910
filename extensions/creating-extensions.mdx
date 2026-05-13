@@ -1,0 +1,227 @@
+---
+title: "Build a Custom SudoBot Extension from Scratch"
+description: "Step-by-step guide to creating a SudoBot extension with custom commands and event listeners using TypeScript, including project setup and build configuration."
+---
+
+SudoBot extensions let you add custom commands, event listeners, and services to your bot instance without modifying the core source. This guide walks you through creating a TypeScript extension from scratch — from directory setup through to running your first custom command.
+
+## Prerequisites
+
+- SudoBot built and running (see [Quickstart](/getting-started/quickstart))
+- Node.js v21+ or Bun v1.1.12+
+- Basic TypeScript knowledge
+
+## Project structure
+
+Each extension lives in a subdirectory of your extensions root. The final layout looks like this:
+
+```
+installed_extensions/
+└── hello/
+    ├── src/
+    │   ├── commands/
+    │   │   └── HelloCommand.ts
+    │   ├── events/
+    │   │   └── MessageCreateEventListener.ts
+    │   └── index.ts
+    ├── extension.json
+    ├── package.json
+    └── tsconfig.node.json
+```
+
+## Step-by-step setup
+
+<Steps>
+  <Step title="Configure the extensions directory">
+    Add `EXTENSIONS_DIRECTORY` to your `.env` file and create the directory:
+
+    ```bash .env
+    EXTENSIONS_DIRECTORY=/path/to/sudobot/installed_extensions
+    ```
+
+    ```bash
+    mkdir installed_extensions
+    mkdir -p installed_extensions/hello/src/commands
+    mkdir -p installed_extensions/hello/src/events
+    ```
+  </Step>
+
+  <Step title="Create extension.json">
+    Inside `installed_extensions/hello/`, create `extension.json`:
+
+    ```json extension.json
+    {
+        "id": "org.example.sudobot.extension.hello",
+        "main": "index.js",
+        "src_main": "index.ts",
+        "commands": "commands",
+        "events": "events",
+        "language": "typescript",
+        "main_directory": "./build",
+        "src_directory": "./src",
+        "build_command": "npm run build"
+    }
+    ```
+  </Step>
+
+  <Step title="Initialize npm and install dependencies">
+    From inside `installed_extensions/hello/`, run:
+
+    <CodeGroup>
+    ```bash npm
+    npm init -y
+    npm install --save ../..
+    npm install -D typescript
+    ```
+    ```bash bun
+    bun init -y
+    bun add ../..
+    bun add -d typescript
+    ```
+    </CodeGroup>
+
+    The `../..` path links to the SudoBot project root so your extension can import core utilities.
+  </Step>
+
+  <Step title="Create tsconfig.node.json">
+    ```json tsconfig.node.json
+    {
+        "compilerOptions": {
+            "target": "ESNext",
+            "module": "CommonJS",
+            "moduleResolution": "node",
+            "rootDir": "./src",
+            "baseUrl": "./",
+            "paths": {
+                "@sudobot/*": ["node_modules/sudobot/build/out/main/typescript/*"],
+                "@framework/*": ["node_modules/sudobot/build/out/framework/typescript/*"]
+            },
+            "resolveJsonModule": true,
+            "outDir": "./build",
+            "allowSyntheticDefaultImports": true,
+            "esModuleInterop": true,
+            "strict": true,
+            "skipLibCheck": true
+        },
+        "exclude": ["./tests", "./build"]
+    }
+    ```
+
+    Then create a symlink so TypeScript picks it up:
+
+    ```bash
+    ln -s ./tsconfig.node.json ./tsconfig.json
+    ```
+  </Step>
+
+  <Step title="Update package.json">
+    Add module aliases and a build script to `package.json`:
+
+    ```json package.json
+    {
+      "_moduleAliases": {
+        "@framework": "node_modules/sudobot/build/out/framework/typescript",
+        "@sudobot": "node_modules/sudobot/build/out/main/typescript"
+      },
+      "scripts": {
+        "build": "tsc"
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Create the entry point">
+    Create `src/index.ts`:
+
+    ```typescript src/index.ts
+    import "module-alias/register";
+    import { Extension } from "@sudobot/core/Extension";
+
+    class HelloExtension extends Extension {
+        // Initialization logic goes here if needed
+    }
+
+    export default HelloExtension;
+    ```
+  </Step>
+
+  <Step title="Add a custom command">
+    Create `src/commands/HelloCommand.ts`:
+
+    ```typescript src/commands/HelloCommand.ts
+    import { Command, type CommandMessage } from "@framework/commands/Command";
+    import type Context from "@framework/commands/Context";
+
+    class HelloCommand extends Command {
+        public override readonly name = "hello";
+        public override readonly description = "A simple hello-world command.";
+
+        public override async execute(context: Context<CommandMessage>) {
+            await context.reply("Hello world, from the hello extension!");
+        }
+    }
+
+    export default HelloCommand;
+    ```
+  </Step>
+
+  <Step title="Add an event listener">
+    Create `src/events/MessageCreateEventListener.ts`:
+
+    ```typescript src/events/MessageCreateEventListener.ts
+    import EventListener from "@framework/events/EventListener";
+    import { Events } from "@framework/types/ClientEvents";
+    import type { Message } from "discord.js";
+
+    class MessageCreateEventListener extends EventListener<Events.MessageCreate> {
+        public override readonly name = Events.MessageCreate;
+
+        public override async execute(message: Message<boolean>): Promise<void> {
+            if (message.author.bot) return;
+
+            if (message.content === "ping") {
+                await message.reply("Pong, from the hello extension!");
+            }
+        }
+    }
+
+    export default MessageCreateEventListener;
+    ```
+  </Step>
+
+  <Step title="Build and run">
+    Build your extension, then start the bot:
+
+    <CodeGroup>
+    ```bash npm
+    npm run build
+    ```
+    ```bash bun
+    bun run build
+    ```
+    </CodeGroup>
+
+    Then from the SudoBot project root:
+
+    ```bash
+    ./blazew run
+    ```
+
+    SudoBot will automatically discover and load your extension on startup. The `/hello` command will be available on any server.
+  </Step>
+</Steps>
+
+<Note>
+  Make sure you build SudoBot itself before building your extension. The TypeScript path aliases point to SudoBot's `build/` directory.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Extensions Overview" icon="puzzle-piece" href="/extensions/overview">
+    Learn about the official bundled extensions and how to install prebuilt ones.
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/environment-variables">
+    Configure EXTENSIONS_DIRECTORY and other environment settings.
+  </Card>
+</CardGroup>

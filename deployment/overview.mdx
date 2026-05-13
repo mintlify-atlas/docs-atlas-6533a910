@@ -1,0 +1,57 @@
+---
+title: "Deploy SudoBot: Self-Hosting Options Overview"
+description: "Compare the available SudoBot deployment methods — Docker Compose, Kubernetes, and direct Node.js with PM2 — to choose the right setup for your server."
+---
+
+SudoBot is designed for self-hosting and ships with everything you need to run it reliably in production. You can deploy it directly on a Linux server using Node.js and PM2, in a container with Docker Compose, or at scale on Kubernetes.
+
+## Deployment methods
+
+<CardGroup cols={2}>
+  <Card title="Docker Compose" icon="docker" href="/deployment/docker">
+    The fastest way to get SudoBot running. Starts the bot, PostgreSQL, and Adminer with a single command.
+  </Card>
+  <Card title="Kubernetes" icon="circle-nodes" href="/deployment/kubernetes">
+    Production-grade deployment with the included manifests for Deployments, Services, PVCs, and Secrets.
+  </Card>
+  <Card title="Process Management (PM2)" icon="server" href="/deployment/process-management">
+    Run SudoBot directly on a Linux server with PM2 for automatic restarts and log management.
+  </Card>
+  <Card title="Manual (Node.js / Bun)" icon="terminal" href="/getting-started/quickstart">
+    Run the bot directly for development or simple single-server setups.
+  </Card>
+</CardGroup>
+
+## Requirements
+
+All deployment methods share the same core requirements:
+
+| Requirement | Details |
+|---|---|
+| **PostgreSQL** | v14 or later. Can be on the same host, in a container, or a cloud service (Supabase, Neon, etc.) |
+| **Node.js** | v21 or later (not needed for Docker deployments) |
+| **Bun** (optional) | v1.1.12 or later — faster alternative to Node.js |
+| **RAM** | 512 MB minimum, 2 GB recommended for building from source |
+| **Disk** | ~500 MB for bot and dependencies |
+
+## Environment variables
+
+Every deployment method requires the same core environment variables. See [Environment Variables](/configuration/environment-variables) for the full reference.
+
+The minimum required set:
+
+```bash
+TOKEN=your-discord-bot-token
+CLIENT_ID=your-discord-client-id
+CLIENT_SECRET=your-discord-client-secret
+HOME_GUILD_ID=your-home-guild-id
+DB_URL=postgresql://user:password@host:5432/sudobot
+JWT_SECRET=your-random-jwt-secret
+SUDO_PREFIX=/path/to/storage
+```
+
+## Choosing a deployment method
+
+- **Just getting started?** Use [Docker Compose](/deployment/docker) — it sets up the bot and database together.
+- **Running in production on a single VM?** Use [PM2](/deployment/process-management) with a managed database.
+- **Need high availability or orchestration?** Use [Kubernetes](/deployment/kubernetes).

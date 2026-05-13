@@ -1,0 +1,194 @@
+---
+title: "Auto-Moderation Systems: Configure SudoBot Protection"
+description: "Learn how to enable and configure SudoBot's automated moderation systems: Anti-Spam, Raid Protection, AI moderation, Anti-Join, and the Verification system."
+---
+
+SudoBot ships with several independent auto-moderation systems that run in the background and act on rule-breaking behavior without requiring manual moderator intervention. Each system is configured inside your guild's entry in `config/config.json` and can be enabled or disabled independently.
+
+<Note>
+All auto-moderation systems skip members who have been granted bypass permissions via the permission system. Bots are also excluded from most checks.
+</Note>
+
+## Anti-Spam
+
+The Anti-Spam system (`SpamModerationService`) monitors messages from each user and triggers when they exceed a configured message-per-second threshold. When triggered, the bot applies a configurable moderation action such as a mute or a warn.
+
+<Steps>
+  <Step title="Enable Anti-Spam in config.json">
+    Add or update the `antispam` key inside your guild's configuration object:
+
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "antispam": {
+          "enabled": true,
+          "limit": 5,
+          "timeframe": 5000,
+          "actions": [
+            { "type": "mute", "duration": "10m" },
+            { "type": "delete_message" }
+          ]
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Configure the threshold">
+    - `limit` — the maximum number of messages a user may send within the `timeframe`.
+    - `timeframe` — the sliding window in milliseconds during which messages are counted.
+  </Step>
+  <Step title="Set the actions">
+    The `actions` array accepts any `ModerationAction` objects. Common choices are `delete_message`, `warn`, `mute`, and `kick`.
+  </Step>
+</Steps>
+
+## Raid protection
+
+The Raid Protection system (`RaidProtectionService`) watches for sudden spikes in new member joins. When the join rate exceeds the configured threshold within a set timeframe, the system locks down the server or takes another configured action.
+
+<Steps>
+  <Step title="Enable Raid Protection in config.json">
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "raid_protection": {
+          "enabled": true,
+          "threshold": 10,
+          "timeframe": 10000,
+          "action": "lock",
+          "channel": "CHANNEL_ID"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Configure the threshold">
+    - `threshold` — the number of joins that triggers the protection.
+    - `timeframe` — the window in milliseconds in which joins are counted.
+  </Step>
+  <Step title="Choose an action">
+    The `action` field controls what happens when the threshold is hit. Supported values include `lock` (locks all channels) and `antijoin` (enables the Anti-Join system automatically).
+  </Step>
+</Steps>
+
+<Warning>
+Raid protection resets automatically after the timeframe passes with no new joins. Manually unlock channels with `/unlockall` once the raid is over.
+</Warning>
+
+## AI auto-moderation
+
+The AI Auto-Moderation system (`AIAutoModeration`) uses the [Google Perspective API](https://perspectiveapi.com/) to analyze message content for toxicity, insults, threats, and other harmful attributes. When a message's score exceeds a configured threshold, the bot applies the configured actions.
+
+<Steps>
+  <Step title="Set your Perspective API key">
+    Add your API key to the bot's environment:
+
+    ```bash
+    PERSPECTIVE_API_TOKEN=your_api_key_here
+    ```
+  </Step>
+  <Step title="Enable AI moderation via a rule">
+    AI moderation is triggered through the `ai_scan` rule type inside `rule_moderation`. See [Moderation Rules](/moderation/moderation-rules) for full details.
+
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "rule_moderation": {
+          "enabled": true,
+          "rules": [
+            {
+              "type": "ai_scan",
+              "toxicity_threshold": 0.75,
+              "insult_threshold": 0.8,
+              "actions": [
+                { "type": "warn", "reason": "Automatic: Toxic message detected" },
+                { "type": "delete_message" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+<Note>
+The AI system applies internal rate limiting (queue size of 10) to stay within Perspective API quotas. Messages that exceed the queue are dropped silently rather than causing errors.
+</Note>
+
+## Anti-Join
+
+The Anti-Join system (`AntiMemberJoinService`) automatically kicks or bans every new member that joins the server. It is useful when you need to temporarily close the server to new members during an ongoing raid or other emergency.
+
+<Tabs>
+  <Tab title="Kick on join">
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "anti_member_join": {
+          "enabled": true,
+          "behavior": "kick",
+          "ignore_bots": true,
+          "custom_reason": "This server is temporarily closed to new members."
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Ban on join">
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "anti_member_join": {
+          "enabled": true,
+          "behavior": "ban",
+          "ban_duration": "1d",
+          "ignore_bots": true,
+          "custom_reason": "Raid protection active."
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+| Option | Type | Description |
+|---|---|---|
+| `behavior` | `"kick"` \| `"ban"` | What to do with new joins. |
+| `ignore_bots` | boolean | Skip bot accounts when they join. |
+| `custom_reason` | string | Reason shown in the infraction and DM. |
+| `ban_duration` | string | Duration string for temp-bans (e.g. `"1d"`, `"12h"`). Only used when `behavior` is `"ban"`. |
+
+## Verification system
+
+The Verification system (`VerificationService`) gates new members behind a challenge before they can access the server. Verified members receive a configured role; unverified members are held in a restricted state until they pass or the entry expires.
+
+<Steps>
+  <Step title="Configure verification in config.json">
+    ```json
+    {
+      "YOUR_GUILD_ID": {
+        "member_verification": {
+          "enabled": true,
+          "method": "button",
+          "verified_role": "ROLE_ID",
+          "unverified_role": "ROLE_ID",
+          "channel": "CHANNEL_ID"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Choose a verification method">
+    The `method` field controls how a new member proves they are human. Available methods include `button` (click a button), and other methods depending on your bot build. Check `VerificationMethod` in the source for the full list.
+  </Step>
+  <Step title="Set role IDs">
+    - `verified_role` — the role granted once a member passes verification.
+    - `unverified_role` — the role assigned on join that restricts access until verification completes.
+  </Step>
+</Steps>
+
+<Warning>
+Expired verification entries are cleaned up automatically via `VerificationExpiredQueue`. Make sure the bot's queue worker is running to avoid stale records accumulating in the database.
+</Warning>

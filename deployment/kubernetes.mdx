@@ -1,0 +1,112 @@
+---
+title: "Deploy SudoBot on Kubernetes"
+description: "Run SudoBot in a Kubernetes cluster using the included manifests for Deployment, Service, PersistentVolumeClaim, and Secrets configuration."
+---
+
+SudoBot ships with Kubernetes manifests in the `kubernetes/` directory. These cover a full production deployment: the bot, a PostgreSQL StatefulSet, PersistentVolumes, Services, and a Secrets resource for credentials.
+
+## Included manifests
+
+| File | Resource | Description |
+|---|---|---|
+| `sudobot-deployment.yml` | Deployment | SudoBot bot process |
+| `sudobot-service.yml` | Service | Exposes the SudoBot API port |
+| `sudobot-pv.yml` | PersistentVolume | Storage for bot data |
+| `sudobot-pvc.yml` | PersistentVolumeClaim | Claim for bot storage |
+| `sudobot-secrets.yml` | Secret | Discord token, DB password, JWT secret |
+| `postgres-statefulset.yml` | StatefulSet | PostgreSQL database |
+| `postgres-service.yml` | Service | Internal DB service |
+| `postgres-pv.yml` | PersistentVolume | Storage for PostgreSQL |
+| `postgres-pvc.yml` | PersistentVolumeClaim | Claim for PostgreSQL storage |
+
+## Setup
+
+<Steps>
+  <Step title="Create the Secrets resource">
+    Edit `kubernetes/sudobot-secrets.yml` and fill in your base64-encoded credentials:
+
+    ```bash
+    # Encode your values
+    echo -n "your-discord-token" | base64
+    echo -n "your-client-id" | base64
+    echo -n "your-home-guild-id" | base64
+    echo -n "your-jwt-secret" | base64
+    echo -n "your-db-password" | base64
+    ```
+
+    The secrets file maps to these keys used by the Deployment: `discord_token`, `client_id`, `home_guild_id`, `jwt_secret`, `db_password`.
+
+    Apply the secrets:
+    ```bash
+    kubectl apply -f kubernetes/sudobot-secrets.yml
+    ```
+  </Step>
+
+  <Step title="Create PersistentVolumes and Claims">
+    ```bash
+    kubectl apply -f kubernetes/postgres-pv.yml
+    kubectl apply -f kubernetes/postgres-pvc.yml
+    kubectl apply -f kubernetes/sudobot-pv.yml
+    kubectl apply -f kubernetes/sudobot-pvc.yml
+    ```
+  </Step>
+
+  <Step title="Deploy PostgreSQL">
+    ```bash
+    kubectl apply -f kubernetes/postgres-statefulset.yml
+    kubectl apply -f kubernetes/postgres-service.yml
+    ```
+
+    Wait for PostgreSQL to be ready:
+    ```bash
+    kubectl wait --for=condition=ready pod -l app=postgres --timeout=60s
+    ```
+  </Step>
+
+  <Step title="Deploy SudoBot">
+    ```bash
+    kubectl apply -f kubernetes/sudobot-deployment.yml
+    kubectl apply -f kubernetes/sudobot-service.yml
+    ```
+  </Step>
+
+  <Step title="Verify the deployment">
+    ```bash
+    kubectl get pods
+    kubectl logs deployment/sudobot
+    ```
+  </Step>
+</Steps>
+
+## Resource limits
+
+The default Deployment sets these resource limits:
+
+```yaml
+resources:
+  limits:
+    memory: "2Gi"
+    cpu: "500m"
+```
+
+Adjust these in `sudobot-deployment.yml` based on your cluster capacity and server load.
+
+## Environment variables in the Deployment
+
+The Deployment reads sensitive values from the `sudobot` Secret and constructs `DB_URL` dynamically using Kubernetes service environment variables:
+
+```yaml
+env:
+  - name: DB_URL
+    value: postgresql://postgres:$(DB_PASSWORD)@$(POSTGRES_SERVICE_SERVICE_HOST):$(POSTGRES_SERVICE_SERVICE_PORT)/sudobot
+  - name: SUDO_PREFIX
+    value: /data
+  - name: NODE_ENV
+    value: production
+```
+
+The bot data directory is mounted at `/data` from the PersistentVolumeClaim.
+
+<Tip>
+  For production clusters, consider using an external managed PostgreSQL service (e.g. AWS RDS, Cloud SQL, or Neon) instead of the in-cluster StatefulSet for better reliability and backup support.
+</Tip>

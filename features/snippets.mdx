@@ -1,0 +1,163 @@
+---
+title: "Snippets: Reusable Canned Responses for Your Server"
+description: "Create named snippets that SudoBot posts on demand — text, embeds, and file attachments — with per-snippet access controls, aliases, and randomization."
+---
+
+Snippets are named, reusable responses that SudoBot delivers when a member triggers them by name. Each snippet can contain text (including full embed directives), file attachments, a list of aliases, and fine-grained access controls covering specific channels, users, roles, and Discord permissions or permission levels. You can maintain a library of FAQs, rule summaries, link collections, or any other content you want to surface on demand without copying and pasting it each time.
+
+## How snippets work
+
+`SnippetManagerService` loads every snippet from the database on startup and caches them in memory keyed by `guildId_name` (and additionally by each alias). When a message matches a snippet name or alias, the service checks whether the author meets the snippet's requirements, processes the content through the directive parser to resolve embed blocks, appends any stored attachments, and sends the result. The files are stored on disk under `storage/snippets/<guildId>/`.
+
+## Managing snippets
+
+Use the `snippet` command group (or its subcommands) to create, update, list, rename, and delete snippets.
+
+### Creating a snippet
+
+```
+-snippet add <name> <content>
+```
+
+You can attach files to the command message to include them in the snippet. Attachment URLs are downloaded and stored locally so they remain available even if the original message is deleted.
+
+| Parameter | Description |
+|---|---|
+| `name` | A unique name for the snippet within the server. |
+| `content` | The text to send. Supports embed directives. |
+| Attachments | Any files attached to the command message. |
+
+**Example:**
+
+```
+-snippet add rules Read and follow the rules at all times or you will be removed.
+```
+
+### Deleting a snippet
+
+```
+-snippet delete <name>
+```
+
+This removes the database record, clears all cache entries (including aliases), and deletes any stored attachment files.
+
+### Renaming a snippet
+
+```
+-snippet rename <old-name> <new-name>
+```
+
+The new name must not already exist in the server.
+
+### Listing snippets
+
+```
+-snippet list
+```
+
+Returns a list of every snippet registered for the current server.
+
+### Updating snippet attributes
+
+```
+-snippet update <name> <attribute> <value>
+```
+
+| Attribute | Values | Description |
+|---|---|---|
+| `content` | Any string | Replaces the snippet's text content. |
+| `randomize` | `true` / `false` / `1` / `0` / `enabled` | When enabled, picks a random content entry or attachment on each trigger. |
+| `level` | Integer | Minimum permission level required to trigger the snippet (only when `permissions.mode` is `levels`). |
+| `perm` / `permission` | Space-separated permission names | Discord or system permissions required to trigger the snippet. |
+| `pmode` / `permission_mode` | `AND` / `OR` | Whether **all** listed permissions are required (`AND`) or at least one (`OR`). |
+
+## Access control
+
+Every snippet supports multiple layers of access gating. All conditions must pass for the snippet to be delivered.
+
+<Tabs>
+  <Tab title="Channel restrictions">
+    Specify which channels can trigger a snippet. When the `channels` list is non-empty, the snippet only fires from those channels.
+
+    ```
+    -snippet add faq-answer <content>
+    # Then restrict to a specific channel via the snippet update API or admin command
+    ```
+  </Tab>
+
+  <Tab title="User restrictions">
+    Lock a snippet so only specific user IDs can trigger it. Pass `users` when creating via the API.
+  </Tab>
+
+  <Tab title="Role restrictions">
+    When `roles` is set, every role in the list must be present on the member. This is an `AND` check — missing any listed role denies access.
+  </Tab>
+
+  <Tab title="Permission restrictions">
+    Require Discord permissions (e.g., `ManageMessages`) or system-level SudoBot permissions. The `permissionMode` controls whether all (`AND`) or any (`OR`) permission must be satisfied.
+
+    ```
+    -snippet update faq-answer perm ManageMessages
+    -snippet update faq-answer pmode OR
+    ```
+  </Tab>
+
+  <Tab title="Permission level">
+    When the server uses `levels` permission mode, set a numeric minimum level:
+
+    ```
+    -snippet update faq-answer level 50
+    ```
+  </Tab>
+</Tabs>
+
+## Randomization
+
+When you set `randomize: true` on a snippet that has multiple content entries or multiple attachments, SudoBot selects one at random each time the snippet is triggered. This is useful for rotating welcome tips, fun facts, or random quotes.
+
+```
+-snippet update facts randomize true
+```
+
+<Note>
+A snippet with `randomize` enabled picks **one** content entry and **one** attachment at random per trigger. Non-randomized snippets send **all** attachments at once.
+</Note>
+
+## Mentions in snippets
+
+If the message that triggers a snippet @-mentions any users (other than the replied-to user), SudoBot prepends those mentions to the snippet response. This lets members direct the snippet answer at someone specific.
+
+## Embed directives in snippet content
+
+Snippet content is passed through the directive parser before sending, so you can embed rich Discord embeds using the bot's directive syntax.
+
+```
+$embed title="Server Rules" color=0xe74c3c
+1. Be respectful.
+2. No spam.
+3. Follow Discord ToS.
+$endembed
+```
+
+<Warning>
+Snippet names and aliases are matched case-sensitively in the cache. Make sure members know the exact casing to use when triggering a snippet.
+</Warning>
+
+## Adding attachments to existing snippets
+
+Use the `snippet push-attachment` subcommand to add new files to an existing snippet without overwriting its current attachments. Attach the files to the command message before running it.
+
+```
+-snippet push-attachment <name>
+```
+
+The new files are downloaded and appended to the snippet's attachment list in the database.
+
+<CardGroup cols={2}>
+  <Card title="Reaction Roles" icon="hand-pointer" href="/features/reaction-roles">
+    Assign roles automatically when members react to a message.
+  </Card>
+  <Card title="Queues & Scheduling" icon="clock" href="/features/queues-and-scheduling">
+    Schedule snippet posts or other commands for a later time.
+  </Card>
+</CardGroup>

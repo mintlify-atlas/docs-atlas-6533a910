@@ -1,0 +1,72 @@
+---
+title: "SudoBot Extensions: Add Custom Bot Features"
+description: "SudoBot's extension system lets you add custom commands, event listeners, and services without modifying the core bot — using TypeScript or JavaScript."
+---
+
+SudoBot's extension system lets you augment the bot with custom commands, event listeners, and services — all packaged as independent modules that can be installed, uninstalled, or disabled without touching the core codebase. Extensions can be written in TypeScript or JavaScript.
+
+## Official extensions
+
+The repository ships with several officially supported extensions in the `extensions/` directory:
+
+| Extension | Description |
+|---|---|
+| `counting` | Counting game for Discord channels |
+| `neko` | Neko/anime image commands |
+| `waifu.pics` | Anime image commands powered by waifu.pics |
+
+Prebuilt archives for these extensions are available in `extensions/.extbuilds/`.
+
+## How extensions work
+
+Each extension lives in its own directory inside the extensions root (configured via `EXTENSIONS_DIRECTORY` in your `.env`). An extension consists of:
+
+- **`extension.json`** — metadata and build configuration
+- **`src/commands/`** — custom slash commands
+- **`src/events/`** — Discord event listeners
+- **`src/index.ts`** — the extension entry point
+
+SudoBot automatically discovers and loads extensions from the configured directory when the bot starts.
+
+## Installing prebuilt extensions
+
+<Steps>
+  <Step title="Set the extensions directory">
+    Add `EXTENSIONS_DIRECTORY` to your `.env` file pointing to where you want extensions installed:
+
+    ```bash .env
+    EXTENSIONS_DIRECTORY=/path/to/sudobot/installed_extensions
+    ```
+  </Step>
+  <Step title="Create the directory">
+    ```bash
+    mkdir -p installed_extensions
+    ```
+  </Step>
+  <Step title="Copy a prebuilt extension">
+    Copy a prebuilt `.tar.gz` archive from `extensions/.extbuilds/` into your extensions directory and extract it:
+
+    ```bash
+    cp extensions/.extbuilds/counting.tar.gz installed_extensions/
+    cd installed_extensions && tar -xzf counting.tar.gz
+    ```
+  </Step>
+  <Step title="Restart the bot">
+    Restart SudoBot — it will automatically load the new extension on startup.
+
+    ```bash
+    ./blazew run
+    ```
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Creating Extensions" icon="code" href="/extensions/creating-extensions">
+    Learn how to build your own custom extension with commands and event listeners.
+  </Card>
+  <Card title="Environment Variables" icon="gear" href="/configuration/environment-variables">
+    Configure the EXTENSIONS_DIRECTORY and other extension-related settings.
+  </Card>
+</CardGroup>

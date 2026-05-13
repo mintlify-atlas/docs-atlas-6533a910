@@ -1,0 +1,160 @@
+---
+title: "Moderation Commands: Complete Reference for SudoBot"
+description: "Complete reference for SudoBot moderation commands grouped by category: bans, mutes, kicks, warns, channel locks, mass actions, and infraction management."
+---
+
+SudoBot provides a comprehensive set of moderation commands that let you take action against members, manage channels, and keep a detailed record of infractions. Every moderation action that creates a punishment also records an infraction automatically, giving you a full audit trail.
+
+## Ban and unban
+
+<CardGroup cols={2}>
+  <Card title="ban" icon="gavel" href="/moderation/infractions">
+    Bans a member from the server. Accepts an optional duration (for temp-bans) and an optional reason. Also accepts a user ID to ban someone not currently in the server.
+  </Card>
+  <Card title="unban" icon="user-check" href="/moderation/infractions">
+    Removes an existing ban by user ID or username. Records an unban infraction for the audit log.
+  </Card>
+  <Card title="massban" icon="users-slash" href="/moderation/infractions">
+    Bans multiple users at once. Accepts a space-separated list of user IDs. Useful for cleaning up after a raid.
+  </Card>
+  <Card title="fakeban" icon="eye-slash" href="/moderation/infractions">
+    Sends a ban notification to the target user without actually banning them. Useful for testing DM delivery.
+  </Card>
+</CardGroup>
+
+## Mute and unmute
+
+<CardGroup cols={2}>
+  <Card title="mute" icon="microphone-slash" href="/moderation/infractions">
+    Applies a Discord timeout to a member for a specified duration. Accepts an optional reason.
+  </Card>
+  <Card title="unmute" icon="microphone" href="/moderation/infractions">
+    Removes an active timeout from a member before it expires naturally.
+  </Card>
+</CardGroup>
+
+## Kick
+
+<CardGroup cols={2}>
+  <Card title="kick" icon="door-open" href="/moderation/infractions">
+    Removes a member from the server without banning them. The member can rejoin with a new invite.
+  </Card>
+  <Card title="masskick" icon="users" href="/moderation/infractions">
+    Kicks multiple members at once by providing a space-separated list of user IDs or mentions.
+  </Card>
+</CardGroup>
+
+## Warn and note
+
+<CardGroup cols={2}>
+  <Card title="warn" icon="triangle-exclamation" href="/moderation/infractions">
+    Issues a formal warning to a member and records an infraction. Optionally sends the user a DM.
+  </Card>
+  <Card title="note" icon="note-sticky" href="/moderation/infractions">
+    Adds a moderator-only note to a user's infraction record without notifying the user.
+  </Card>
+</CardGroup>
+
+## Channel management
+
+<CardGroup cols={2}>
+  <Card title="lock" icon="lock" href="/moderation/infractions">
+    Locks a channel by removing the `Send Messages` permission for the default role. Accepts an optional reason.
+  </Card>
+  <Card title="unlock" icon="lock-open" href="/moderation/infractions">
+    Restores the `Send Messages` permission on a previously locked channel.
+  </Card>
+  <Card title="lockall" icon="lock" href="/moderation/infractions">
+    Locks all channels in the server simultaneously. Use during active raids or emergencies.
+  </Card>
+  <Card title="unlockall" icon="lock-open" href="/moderation/infractions">
+    Unlocks all channels that were locked with `lockall`.
+  </Card>
+</CardGroup>
+
+## Message management
+
+<CardGroup cols={2}>
+  <Card title="clear" icon="trash" href="/moderation/infractions">
+    Bulk-deletes messages in a channel. Accepts a count, and optionally a user filter to delete only that user's messages.
+  </Card>
+  <Card title="clearreactions" icon="face-smile" href="/moderation/infractions">
+    Removes all reactions from a specific message by its ID.
+  </Card>
+  <Card title="snipe" icon="crosshairs" href="/moderation/infractions">
+    Retrieves the most recently deleted message in the current channel.
+  </Card>
+</CardGroup>
+
+## Messaging utilities
+
+<CardGroup cols={2}>
+  <Card title="echo" icon="comment" href="/moderation/infractions">
+    Sends a message as the bot in the current or a specified channel.
+  </Card>
+  <Card title="send" icon="paper-plane" href="/moderation/infractions">
+    Sends a direct message to a specified user from the bot.
+  </Card>
+  <Card title="sendreply" icon="reply" href="/moderation/infractions">
+    Sends a message as a reply to a specified message ID.
+  </Card>
+  <Card title="editmessage" icon="pen" href="/moderation/infractions">
+    Edits a message previously sent by the bot.
+  </Card>
+  <Card title="modmessage" icon="envelope" href="/moderation/infractions">
+    Sends a moderation-related DM to a user with a standardized format.
+  </Card>
+</CardGroup>
+
+## Role management
+
+<CardGroup cols={2}>
+  <Card title="role" icon="tag" href="/moderation/permission-system">
+    Adds or removes a role from a member. Accepts `add` and `remove` subcommands.
+  </Card>
+</CardGroup>
+
+## Infraction management
+
+All infraction commands are subcommands of the main `infraction` command (aliases: `inf`, `infs`, `infractions`).
+
+| Subcommand | Description |
+|---|---|
+| `infraction create` | Manually creates an infraction record for a user without taking a moderation action. |
+| `infraction view <id>` | Shows the full details of a single infraction by its numeric ID. |
+| `infraction list <user>` | Lists all infractions for a given user. Alias: `infraction ls`. |
+| `infraction delete <id>` | Permanently removes an infraction from the database. Alias: `infraction d`. |
+| `infraction reason <id> <reason>` | Updates the reason text on an existing infraction. |
+| `infraction duration <id> <duration>` | Updates the recorded duration of a timed infraction. |
+| `infraction clear <user>` | Deletes all infractions for a given user. |
+| `infraction attachment <id>` | Views a file attachment associated with an infraction. |
+
+## Miscellaneous staff tools
+
+<CardGroup cols={2}>
+  <Card title="bean" icon="seedling" href="/moderation/infractions">
+    A joke command that "beans" a user. Records a bean infraction with no real punishment.
+  </Card>
+  <Card title="shot" icon="syringe" href="/moderation/infractions">
+    Issues a "shot" to a user. Similar to `bean` — a novelty infraction type.
+  </Card>
+  <Card title="modstats" icon="chart-bar" href="/moderation/infractions">
+    Displays moderation statistics for the server or a specific moderator.
+  </Card>
+  <Card title="dmhistory" icon="clock-rotate-left" href="/moderation/infractions">
+    Shows the recent DM history that the bot has sent to a user.
+  </Card>
+  <Card title="sendhistory" icon="list" href="/moderation/infractions">
+    Shows a history of messages sent via the `send` and `sendreply` commands.
+  </Card>
+  <Card title="reportmessage" icon="flag" href="/moderation/infractions">
+    Context menu command that lets users report a message to the moderation team.
+  </Card>
+  <Card title="savemessage" icon="floppy-disk" href="/moderation/infractions">
+    Saves the content of a message to the bot's storage for later reference.
+  </Card>
+</CardGroup>
+
+<Note>
+Commands that perform punishments (ban, kick, mute, warn) automatically create infractions. You do not need to run `infraction create` separately after using these commands.
+</Note>

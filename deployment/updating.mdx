@@ -1,0 +1,108 @@
+---
+title: "Update SudoBot to a New Version"
+description: "How to pull the latest SudoBot release, rebuild from source, run database migrations, and restart the bot safely — for all deployment methods."
+---
+
+Updating SudoBot involves pulling the latest code, rebuilding the project, running any new database migrations, and restarting the bot. The process is the same regardless of your deployment method, with minor differences for Docker.
+
+## Standard update (Node.js / Bun)
+
+<Steps>
+  <Step title="Pull the latest changes">
+    ```bash
+    git pull origin main
+    ```
+
+    Or if you are tracking a specific release, check the [GitHub Releases page](https://github.com/onesoft-sudo/sudobot/releases) and check out the desired tag:
+
+    ```bash
+    git fetch --tags
+    git checkout v11.30.1
+    ```
+  </Step>
+
+  <Step title="Rebuild the project">
+    ```bash
+    ./blazew build
+    ```
+
+    This recompiles the TypeScript source and updates the `build/` directory.
+  </Step>
+
+  <Step title="Run database migrations">
+    ```bash
+    ./blazew migrate
+    ```
+
+    Apply any new schema migrations introduced in the update.
+  </Step>
+
+  <Step title="Restart the bot">
+    <Tabs>
+      <Tab title="PM2">
+        ```bash
+        pm2 restart sudobot
+        ```
+      </Tab>
+      <Tab title="BlazeBuild">
+        ```bash
+        ./blazew run
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## Docker update
+
+<Steps>
+  <Step title="Pull the latest code">
+    ```bash
+    git pull origin main
+    ```
+  </Step>
+
+  <Step title="Rebuild the Docker image">
+    ```bash
+    docker compose build sudobot
+    ```
+  </Step>
+
+  <Step title="Restart with new image">
+    ```bash
+    docker compose up -d sudobot
+    ```
+
+    Migrations run automatically if `.migration_status` needs updating.
+  </Step>
+</Steps>
+
+## Kubernetes update
+
+```bash
+# Pull and rebuild the image
+docker build -t ghcr.io/onesoft-sudo/sudobot:latest .
+
+# Push to your registry (or use the official image)
+docker push ghcr.io/onesoft-sudo/sudobot:latest
+
+# Roll out the updated deployment
+kubectl rollout restart deployment/sudobot
+
+# Monitor the rollout
+kubectl rollout status deployment/sudobot
+```
+
+## Checking the version
+
+The current version is in `package.json`:
+
+```bash
+node -e "console.log(require('./package.json').version)"
+```
+
+You can also find the release codename there under `_meta.release_codename`.
+
+<Tip>
+  Check the [CHANGELOG.md](https://github.com/onesoft-sudo/sudobot/blob/main/CHANGELOG.md) before updating to see what changed and whether any manual configuration updates are required.
+</Tip>

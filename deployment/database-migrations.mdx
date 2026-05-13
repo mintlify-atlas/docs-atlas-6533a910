@@ -1,0 +1,93 @@
+---
+title: "Database Migrations for SudoBot with BlazeBuild"
+description: "Run and manage SudoBot's PostgreSQL schema migrations using BlazeBuild's migrate command or manual Drizzle ORM scripts for Node.js and Bun environments."
+---
+
+SudoBot uses [Drizzle ORM](https://orm.drizzle.team/) for database schema management. Migration files live in the `drizzle/` directory and are applied using BlazeBuild's `migrate` task or a manual script when BlazeBuild is not available (e.g. on Windows).
+
+## Running migrations with BlazeBuild
+
+This is the recommended approach on Linux and macOS:
+
+```bash
+./blazew migrate
+```
+
+This command connects to the database specified in `DB_URL`, applies any pending migrations from the `drizzle/` directory, and creates or updates the required tables.
+
+<Warning>
+  Always back up your PostgreSQL database before running migrations on a production instance.
+</Warning>
+
+## Running migrations manually
+
+If BlazeBuild is unavailable or you are on Windows, you can run migrations with a small script.
+
+<Tabs>
+  <Tab title="Bun">
+    Create `migrate.ts` in the project root:
+
+    ```typescript migrate.ts
+    import "dotenv/config";
+
+    const { drizzle } = await import(String("drizzle-orm/node-postgres"));
+    const { migrate } = await import(String("drizzle-orm/node-postgres/migrator"));
+    const { Pool } = await import(String("pg"));
+
+    const pool = new Pool({ connectionString: process.env.DB_URL });
+    const db = drizzle(pool);
+    await migrate(db, { migrationsFolder: "drizzle" });
+    await pool.end();
+    ```
+
+    Run it:
+    ```bash
+    bun migrate.ts
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    Create `migrate.js` in the project root:
+
+    ```javascript migrate.js
+    require("dotenv/config");
+
+    async function main() {
+        const { drizzle } = await import(String("drizzle-orm/node-postgres"));
+        const { migrate } = await import(String("drizzle-orm/node-postgres/migrator"));
+        const { Pool } = await import(String("pg"));
+
+        const pool = new Pool({ connectionString: process.env.DB_URL });
+        const db = drizzle(pool);
+        await migrate(db, { migrationsFolder: "drizzle" });
+        await pool.end();
+    }
+
+    main();
+    ```
+
+    Run it:
+    ```bash
+    node migrate.js
+    ```
+  </Tab>
+</Tabs>
+
+## Docker automatic migrations
+
+When running via Docker Compose, SudoBot checks the `.migration_status` file on startup. If it is empty, migrations run automatically before the bot starts. You do not need to run migrations manually for Docker deployments on first start.
+
+## Verifying migration status
+
+Connect to your PostgreSQL database and check the `__drizzle_migrations` table to see which migrations have been applied:
+
+```sql
+SELECT * FROM __drizzle_migrations ORDER BY created_at DESC;
+```
+
+## Prerequisites
+
+Make sure `DB_URL` is set in your `.env` file before running migrations:
+
+```bash .env
+DB_URL=postgresql://username:password@hostname:5432/sudobot
+```

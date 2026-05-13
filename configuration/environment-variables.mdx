@@ -1,0 +1,289 @@
+---
+title: "Environment Variables: SudoBot Configuration Reference"
+description: "Reference for all SudoBot environment variables. Covers required credentials, optional API keys, debug flags, and OAuth settings for self-hosted installs."
+---
+
+SudoBot reads its runtime configuration from environment variables, which you typically store in a `.env` file at the project root. Required variables must be present or the bot will refuse to start. Optional variables unlock additional features or override default behavior. Never commit your `.env` file to version control — it contains secrets.
+
+<Warning>
+  Variables marked as sensitive control authentication and access. Treat them like passwords: use strong random values, rotate them if exposed, and store them in a secrets manager for production deployments.
+</Warning>
+
+## Example `.env` file
+
+```bash
+# ─── Required ─────────────────────────────────────────────────────────────────
+
+TOKEN=your-bot-token
+CLIENT_ID=your-client-id
+CLIENT_SECRET=your-client-secret
+HOME_GUILD_ID=your-home-guild-id
+DB_URL=postgresql://username:password@hostname:5432/sudobot
+JWT_SECRET=your-jwt-secret
+
+# ─── Optional ─────────────────────────────────────────────────────────────────
+
+PORT=4000
+SUDO_PREFIX=/path/to/sudobot/storage
+NODE_ENV=production
+```
+
+## Required variables
+
+These variables must be set before starting the bot.
+
+<ParamField path="TOKEN" type="string" required>
+  Your Discord bot token from the [Discord Developer Portal](https://discord.com/developers/applications). This authenticates the bot with the Discord API.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="CLIENT_ID" type="string" required>
+  The application (client) ID of your Discord bot, found in the Discord Developer Portal. Used for OAuth2 flows and slash command registration.
+</ParamField>
+
+<ParamField path="CLIENT_SECRET" type="string" required>
+  The OAuth2 client secret for your Discord application. Required for OAuth2-based authentication.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="HOME_GUILD_ID" type="string" required>
+  The Discord guild (server) ID used as your home guild. The bot registers development slash commands here, searches for custom emojis here, and sends error reports to this guild.
+</ParamField>
+
+<ParamField path="DB_URL" type="string" required>
+  PostgreSQL connection URL in the format `postgresql://username:password@hostname:port/database`. SudoBot uses this to connect to its database for storing settings, infractions, and other persistent data.
+
+  **Sensitive** — this contains your database credentials.
+</ParamField>
+
+<ParamField path="JWT_SECRET" type="string" required>
+  Secret key used to sign and verify JWT tokens for the bot's internal API authentication. Generate a strong random value — for example, on Linux/macOS:
+
+  ```bash
+  openssl rand -base64 32
+  ```
+
+  **Sensitive** — treat this like a password.
+</ParamField>
+
+## Server and runtime variables
+
+<ParamField path="PORT" type="string" default="4000">
+  The TCP port the bot's built-in API server listens on. Must be a valid integer. Defaults to `4000`.
+</ParamField>
+
+<ParamField path="SUDO_PREFIX" type="string">
+  The root directory where SudoBot stores its persistent data, including `config/config.json`, `config/system.json`, logs, and extension files. If not set, the bot falls back to a default location relative to the project root. Set this to a directory outside the repository to prevent your configuration from being overwritten by Git updates.
+</ParamField>
+
+<ParamField path="NODE_ENV" type="string" default="production">
+  Sets the application environment. Accepted values: `development`, `production`, `dev`, `prod`, `test`. Setting this to `development` or `dev` enables additional debug logging and development-specific behaviors.
+</ParamField>
+
+<ParamField path="SUDO_ENV" type="string">
+  An alternative way to set the SudoBot environment. Accepted values: `dev`, `prod`. Takes precedence in some code paths over `NODE_ENV`.
+</ParamField>
+
+<ParamField path="DEBUG" type="string">
+  Set to `1` to enable debug mode, or `0` to disable it. When enabled, the bot produces more verbose log output.
+</ParamField>
+
+<ParamField path="SUPPRESS_LOGS" type="string">
+  Set to any non-empty value to suppress standard log output. Useful for production environments that manage logs through a separate logging system.
+</ParamField>
+
+<ParamField path="EXTENSIONS_DIRECTORY" type="string">
+  Custom path to the directory where SudoBot looks for installed extensions. Overrides the default location under `SUDO_PREFIX`.
+</ParamField>
+
+<ParamField path="SOCKET_FILE" type="string">
+  Path to the Unix socket file used for inter-process communication between the bot and the log server. Defaults to a path under `SUDO_PREFIX`.
+</ParamField>
+
+<ParamField path="DISCORD_INTENTS" type="string">
+  A space- or comma-separated list of Discord gateway intents to enable. When not set, SudoBot uses a default set of intents.
+</ParamField>
+
+<ParamField path="HTTP_USER_AGENT" type="string">
+  Custom `User-Agent` header sent with outgoing HTTP requests made by the bot. Set to the string `null` to omit the `User-Agent` header entirely.
+</ParamField>
+
+<ParamField path="PRIVATE_BOT_MODE" type="string">
+  Set to `true` to enable private bot mode, which restricts the bot to only operate in guilds it has been explicitly configured for.
+</ParamField>
+
+<ParamField path="NO_GENERATE_CONFIG_SCHEMA" type="string">
+  Set to any non-empty value to skip auto-generating JSON schema files for `config.json` and `system.json` at startup.
+</ParamField>
+
+## Web and OAuth2 variables
+
+<ParamField path="BASE_SERVER_URL" type="string">
+  The base URL of the bot's API server, used when generating absolute URLs in API responses. For example: `https://api.example.com`.
+</ParamField>
+
+<ParamField path="FRONTEND_URL" type="string">
+  The URL of the SudoBot web frontend. Used for generating links sent to users during verification flows.
+</ParamField>
+
+<ParamField path="FRONTEND_GUILD_MEMBER_VERIFICATION_URL" type="string">
+  URL template for the guild member verification page on the frontend. SudoBot substitutes guild and token parameters into this URL and sends it to users who need to verify.
+</ParamField>
+
+<ParamField path="DISCORD_OAUTH2_REDIRECT_URI" type="string">
+  The redirect URI registered in the Discord Developer Portal for the standard OAuth2 flow. Must exactly match the URI configured in the portal.
+</ParamField>
+
+<ParamField path="DISCORD_OAUTH2_RP_REDIRECT_URI" type="string">
+  The redirect URI for the relying-party OAuth2 flow (used by the verification system).
+</ParamField>
+
+<ParamField path="FRONTEND_KEY" type="string">
+  A shared secret between the bot API and the web frontend, used to authenticate certain internal API requests.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="MODIFICATIONS_PUBLIC_URL" type="string">
+  The publicly accessible URL where modification logs or audit exports are served.
+</ParamField>
+
+<ParamField path="HIDE_MODIFICATIONS_URL_NOTICE" type="string">
+  Set to `1` to suppress the notice that displays the `MODIFICATIONS_PUBLIC_URL` in bot output.
+</ParamField>
+
+## Authentication integration variables
+
+<ParamField path="GITHUB_CLIENT_ID" type="string">
+  GitHub OAuth2 application client ID. Required if you enable GitHub-based login in the SudoBot web frontend.
+</ParamField>
+
+<ParamField path="GITHUB_CLIENT_SECRET" type="string">
+  GitHub OAuth2 application client secret.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="GOOGLE_CLIENT_ID" type="string">
+  Google OAuth2 application client ID. Required if you enable Google-based login in the SudoBot web frontend.
+</ParamField>
+
+<ParamField path="GOOGLE_CLIENT_SECRET" type="string">
+  Google OAuth2 application client secret.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="RECAPTCHA_SECRET_KEY" type="string">
+  Google reCAPTCHA v2 or v3 secret key. Used to validate CAPTCHA responses during member verification.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="CF_TURNSTILE_SECRET" type="string">
+  Cloudflare Turnstile secret key. An alternative to reCAPTCHA for bot-detection during member verification.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="TWO_FACTOR_AUTH_URL" type="string">
+  URL for a two-factor authentication service integrated with the bot's login system.
+</ParamField>
+
+## Third-party API keys
+
+<ParamField path="CAT_API_TOKEN" type="string">
+  API token from [TheCatAPI](https://thecatapi.com). Enables the `cat` command to fetch cat images.
+</ParamField>
+
+<ParamField path="DOG_API_TOKEN" type="string">
+  API token from [TheDogAPI](https://thedogapi.com). Enables the `dog` command to fetch dog images.
+</ParamField>
+
+<ParamField path="PIXABAY_TOKEN" type="string">
+  API key from [Pixabay](https://pixabay.com/api/docs/). Enables the `pixabay` image search command.
+</ParamField>
+
+<ParamField path="API_NINJAS_JOKE_API_KEY" type="string">
+  API key from [API Ninjas](https://api-ninjas.com). Enables the joke command.
+</ParamField>
+
+<ParamField path="PERSPECTIVE_API_TOKEN" type="string">
+  API key for Google's [Perspective API](https://perspectiveapi.com). Used by AI-based auto-moderation to score message toxicity.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="PROXYCHECKIO_API_KEY" type="string">
+  API key for [ProxyCheck.io](https://proxycheck.io). Used during member verification to detect VPN and proxy connections.
+</ParamField>
+
+<ParamField path="PAXMOD_API_KEY" type="string">
+  API key for Paxmod, a third-party moderation data service used by SudoBot.
+</ParamField>
+
+<ParamField path="SYSTEM_API_URL" type="string">
+  Base URL for the system-level external API that SudoBot may call for extended functionality.
+</ParamField>
+
+## AI and content moderation variables
+
+<ParamField path="NSFWJS_MODEL_URL" type="string">
+  URL to a custom NSFW.js TensorFlow model. When set, SudoBot uses this model for image content classification instead of the bundled default.
+</ParamField>
+
+<ParamField path="NSFWJS_MODEL_IMAGE_SIZE" type="string">
+  The input image size (in pixels, as an integer string) expected by the NSFWJS model. Required when using a custom model that differs from the default image dimensions.
+</ParamField>
+
+## Webhook and notification variables
+
+<ParamField path="ERROR_WEBHOOK_URL" type="string">
+  A Discord webhook URL where the bot sends uncaught error reports. Useful for monitoring production deployments.
+</ParamField>
+
+<ParamField path="DM_LOGS_WEBHOOK_URL" type="string">
+  A Discord webhook URL where the bot forwards direct message logs.
+</ParamField>
+
+<ParamField path="BACKUP_CHANNEL_ID" type="string">
+  Discord channel ID where the bot uploads periodic data backups.
+</ParamField>
+
+<ParamField path="BACKUP_STORAGE" type="string">
+  Storage backend identifier or path for backup data. Controls where the bot writes backup files.
+</ParamField>
+
+<ParamField path="DATA_DELETION_REQUESTS_CHANNEL_ID" type="string">
+  Discord channel ID where the bot posts data deletion request notifications.
+</ParamField>
+
+## System shell variables
+
+<ParamField path="SYSTEM_SHELL_KEY" type="string">
+  Authentication key for the system shell API endpoint. Required to use the remote shell execution feature.
+
+  **Sensitive** — do not commit or share this value.
+</ParamField>
+
+<ParamField path="SYSTEM_SHELL_EXEC_STREAM_PORT" type="string">
+  TCP port for the shell execution stream server. Must be a valid integer.
+</ParamField>
+
+## Emoji variables
+
+<ParamField path="EMOJI_RESOLVE_STRATEGY" type="string" default="both">
+  Controls how the bot resolves custom emoji. Accepted values:
+
+  - `both` — searches the home guild first, then falls back to application emojis
+  - `home_guild` — uses only the home guild's emojis
+  - `application` — uses only application-level emojis
+
+  This can also be set via `emoji_resolve_strategy` in `system.json`.
+</ParamField>
+
+<Tip>
+  The `EMOJI_RESOLVE_STRATEGY` environment variable overrides the `emoji_resolve_strategy` field in `system.json` when both are set.
+</Tip>

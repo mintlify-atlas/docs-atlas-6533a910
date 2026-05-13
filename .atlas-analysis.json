@@ -1,0 +1,122 @@
+{
+  "projectType": "saas",
+  "projectName": "SudoBot",
+  "projectDescription": "A free and open source Discord moderation bot with auto-moderation, slash commands, permission systems, and extension support for self-hosting on your own server.",
+  "theme": "palm",
+  "primaryColor": "#6c6c6c",
+  "lightColor": "#444143",
+  "darkColor": "#c2c1c2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/docker",
+              "getting-started/linux-packages"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/environment-variables",
+              "configuration/guild-config",
+              "configuration/system-config"
+            ]
+          },
+          {
+            "group": "Moderation",
+            "pages": [
+              "moderation/commands",
+              "moderation/auto-moderation",
+              "moderation/moderation-rules",
+              "moderation/permission-system",
+              "moderation/infractions"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/welcomer",
+              "features/afk-system",
+              "features/snippets",
+              "features/reaction-roles",
+              "features/queues-and-scheduling",
+              "features/fun-commands"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "extensions/overview",
+              "extensions/creating-extensions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Deployment",
+        "groups": [
+          {
+            "group": "Self-Hosting",
+            "pages": [
+              "deployment/overview",
+              "deployment/docker",
+              "deployment/kubernetes",
+              "deployment/process-management"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "deployment/database-migrations",
+              "deployment/updating",
+              "deployment/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Manual moderation commands (ban, kick, mute, warn, and more)",
+    "AI-powered auto moderation with spam, raid, and content detection",
+    "Customizable message rules using words, tokens, regex patterns, and file filters",
+    "Hybrid permission system (Discord-based, level-based, or permission roles)",
+    "Command queue system for scheduling moderation actions",
+    "Extension system for adding custom functionality",
+    "Welcomer system with customizable messages",
+    "AFK system with mention tracking",
+    "Snippet management with attachment support",
+    "Reaction role management",
+    "Verification system for new members",
+    "Docker and Kubernetes deployment support"
+  ],
+  "publicApiSurface": [
+    "BanCommand",
+    "KickCommand",
+    "MuteCommand",
+    "WarnCommand",
+    "UnbanCommand",
+    "UnmuteCommand",
+    "MassBanCommand",
+    "MassKickCommand",
+    "InfractionCommand",
+    "ClearCommand",
+    "LockCommand",
+    "UnlockCommand",
+    "AFKCommand",
+    "QueueCommand",
+    "RemindCommand",
+    "SnippetManagerService",
+    "ExtensionManager",
+    "PermissionManagerService",
+    "AutoModerationService (RuleModerationService, SpamModerationService, RaidProtectionService)",
+    "WelcomerService",
+    "ReactionRoleService"
+  ]
+}

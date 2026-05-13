@@ -1,126 +1,102 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "SudoBot",
+  "theme": "palm",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#6c6c6c",
+    "light": "#444143",
+    "dark": "#c2c1c2"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/3e39a61e-a425-45ef-adb1-f1aa0c86c0a2.png",
+  "logo": {
+    "light": "https://media.brand.dev/346c9ae0-4653-4252-95c6-5cc4bebafc5b.png",
+    "dark": "https://media.brand.dev/346c9ae0-4653-4252-95c6-5cc4bebafc5b.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/onesoft-sudo/sudobot"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/onesoft-sudo/sudobot"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/docker",
+              "getting-started/linux-packages"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Configuration",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "configuration/environment-variables",
+              "configuration/guild-config",
+              "configuration/system-config"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Moderation",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/components",
-              "essentials/reusable-snippets"
+              "moderation/commands",
+              "moderation/auto-moderation",
+              "moderation/moderation-rules",
+              "moderation/permission-system",
+              "moderation/infractions"
             ]
           },
           {
-            "group": "Agent ready",
+            "group": "Features",
             "pages": [
-              "agent-ready/prompt",
-              "agent-ready/visibility",
-              "agent-ready/contextual",
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "features/welcomer",
+              "features/afk-system",
+              "features/snippets",
+              "features/reaction-roles",
+              "features/queues-and-scheduling",
+              "features/fun-commands"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "extensions/overview",
+              "extensions/creating-extensions"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Deployment",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Self-Hosting",
             "pages": [
-              "api-reference/introduction"
+              "deployment/overview",
+              "deployment/docker",
+              "deployment/kubernetes",
+              "deployment/process-management"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Operations",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "deployment/database-migrations",
+              "deployment/updating",
+              "deployment/troubleshooting"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

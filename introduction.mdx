@@ -1,0 +1,75 @@
+---
+title: "Introduction to SudoBot: Free Discord Moderation Bot"
+description: "Learn what SudoBot is, explore its moderation and automation capabilities, and find resources for community help and ongoing support."
+---
+
+SudoBot is a free and open source Discord bot built for server moderation. Licensed under the GNU Affero General Public License v3.0, it gives you full ownership of your moderation setup — you can self-host it on your own infrastructure, inspect the code, and extend it however you need. It has been actively maintained since 2022 and runs on Node.js or Bun.
+
+## What SudoBot offers
+
+SudoBot covers the full spectrum of Discord moderation, from everyday manual commands to sophisticated automated systems. Whether you run a small community or a large server, SudoBot provides the tools to keep it safe and well-managed.
+
+<CardGroup cols={2}>
+  <Card title="Auto-moderation" icon="shield-halved" href="/moderation/auto-moderation">
+    Anti-spam, anti-raid, AI content filtering, and custom message rules that respond automatically.
+  </Card>
+  <Card title="Moderation commands" icon="gavel" href="/moderation/commands">
+    Ban, kick, mute, warn, soft-ban, timeout, and more — with full infraction tracking.
+  </Card>
+  <Card title="Permission system" icon="lock" href="/moderation/permission-system">
+    Discord-based, level-based, or advanced role override permissions to control who can do what.
+  </Card>
+  <Card title="Extension API" icon="puzzle-piece" href="/extensions/overview">
+    Add custom functionality to your SudoBot instance using the built-in extension system.
+  </Card>
+  <Card title="Welcomer" icon="hand-wave" href="/features/welcomer">
+    Send customizable welcome messages to new members with support for randomized content.
+  </Card>
+  <Card title="AFK system" icon="moon" href="/features/afk-system">
+    Let members declare AFK status with automatic mention tracking and return notifications.
+  </Card>
+  <Card title="Snippets" icon="scissors" href="/features/snippets">
+    Define reusable text and attachment snippets your moderators can send with a command.
+  </Card>
+  <Card title="Reaction roles" icon="star" href="/features/reaction-roles">
+    Automatically assign or remove roles when members react to designated messages.
+  </Card>
+</CardGroup>
+
+## How to run SudoBot
+
+SudoBot is designed for self-hosting. You build it from source using BlazeBuild, configure a `.env` file with your bot credentials and database URL, and run it with a single command. You can also deploy it using Docker or install it via Linux packages.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Clone, build, configure, and launch SudoBot step by step.
+  </Card>
+  <Card title="Docker setup" icon="docker" href="/getting-started/docker">
+    Run SudoBot and its PostgreSQL database together using Docker Compose.
+  </Card>
+  <Card title="Linux packages" icon="linux" href="/getting-started/linux-packages">
+    Install SudoBot via `.deb` or `.rpm` packages for Debian, Ubuntu, Fedora, and RHEL.
+  </Card>
+  <Card title="Environment variables" icon="sliders" href="/configuration/environment-variables">
+    Reference for all environment variables that control SudoBot's behavior.
+  </Card>
+</CardGroup>
+
+## Community and support
+
+If you run into issues or have questions, the following resources are available:
+
+- **Discord server**: Join the [OneSoftNet Discord server](https://sudobot.online/discord) to get help from the community and the maintainer.
+- **GitHub Issues**: Report bugs or request features on the [GitHub repository](https://github.com/onesoft-sudo/sudobot/issues).
+- **Email**: Reach the maintainer at [rakinar2@onesoftnet.eu.org](mailto:rakinar2@onesoftnet.eu.org).
+- **Mailing list**: Send questions or bug reports to [sudobot@lists.onesoftnet.eu.org](mailto:sudobot@lists.onesoftnet.eu.org).
+
+<Note>
+  If you don't want to self-host, you can contact [@rakinar2](https://discord.com/users/774553653394538506) on Discord to request a free pre-hosted instance.
+</Note>
+
+## Project information
+
+SudoBot is maintained by [Ar Rakin](https://github.com/virtual-designer) and contributors. The source code is available on [GitHub](https://github.com/onesoft-sudo/sudobot) and the [OSN Subversion repository](https://svn.onesoftnet.eu.org/viewvc). Release tarballs are distributed via the [OSN download server](https://downloads.onesoftnet.eu.org).
+
+The bot is licensed under the [GNU Affero General Public License v3.0](https://gnu.org/licenses/agpl-3.0.html). Custom emojis are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
